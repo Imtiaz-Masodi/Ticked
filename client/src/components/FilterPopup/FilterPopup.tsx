@@ -131,13 +131,13 @@ const FilterPopup: React.FC<FilterPopupProps> = ({ isOpen, onClose, triggerRef }
           <Icon
             name={Icons.close}
             onClick={onClose}
-            className="text-lg text-slate-100 dark:text-gray-200 hover:text-slate-300 dark:hover:text-gray-400 transition-colors cursor-pointer"
+            className="text-lg text-slate-500 dark:text-gray-200 hover:text-slate-700 dark:hover:text-gray-400 transition-colors cursor-pointer"
           />
           <h3 className="text-lg font-medium text-slate-700 dark:text-gray-200 flex-grow">Filter Tasks</h3>
           <Icon
             name={Icons.delete}
             onClick={handleClear}
-            className="text-lg text-slate-100 dark:text-gray-200 hover:text-slate-300 dark:hover:text-gray-400 transition-colors cursor-pointer"
+            className="text-lg text-slate-500 dark:text-gray-200 hover:text-slate-700 dark:hover:text-gray-400 transition-colors cursor-pointer"
           />
         </div>
 

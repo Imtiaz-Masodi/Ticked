@@ -4,6 +4,7 @@ import { Dropdown } from "../../components/Dropdown";
 import { Input, InputTypes } from "../../components/Input";
 import { TextArea } from "../../components/TextArea";
 import { Toggle } from "../../components/Toggle";
+import { PriorityIcon } from "../../components/PriorityIcon";
 import { useGetCategoriesQuery } from "../../store/api/categoryApi";
 import { Category } from "../../types/Category";
 import { PriorityType } from "../../types/PriorityType";
@@ -112,7 +113,13 @@ function TaskForm(props: TaskFormProps) {
         name="priority"
         label="Priority"
         value={values?.priority}
-        getLabel={(priority) => priority.label}
+        getLabel={(priority) => (
+          <div className="flex items-center gap-1.5">
+            <PriorityIcon priority={priority.value} />
+            <span>{priority.label}</span>
+          </div>
+        )}
+        getLabelKey={(priority) => priority.value}
         options={priorityOptions}
         onChange={handleDropdownChange}
         errorMessage={touched.priority ? (errors.priority as string) : undefined}

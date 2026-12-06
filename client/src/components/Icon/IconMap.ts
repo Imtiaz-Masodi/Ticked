@@ -37,6 +37,9 @@ import DocumentComponent from "../../assets/svg/document.svg";
 import FilterComponent from "../../assets/svg/filter.svg";
 import CalendarClockComponent from "../../assets/svg/calendar_clock.svg";
 import RefreshComponent from "../../assets/svg/refresh.svg";
+import ChevronUpComponent from "../../assets/svg/chevron_up.svg";
+import ChevronDownComponent from "../../assets/svg/chevron_down.svg";
+import DoubleTildeComponent from "../../assets/svg/double_tilde.svg";
 
 export enum Icons {
   hidden = "hidden",
@@ -77,6 +80,9 @@ export enum Icons {
   filter = "filter",
   calendarClock = "calendar-clock",
   refresh = "refresh",
+  chevronUp = "chevron-up",
+  chevronDown = "chevron-down",
+  doubleTilde = "double-tilde",
 }
 
 type IconMapType = {
@@ -121,4 +127,7 @@ export const IconMap: IconMapType = {
   [Icons.filter]: FilterComponent,
   [Icons.calendarClock]: CalendarClockComponent,
   [Icons.refresh]: RefreshComponent,
+  [Icons.chevronUp]: ChevronUpComponent,
+  [Icons.chevronDown]: ChevronDownComponent,
+  [Icons.doubleTilde]: DoubleTildeComponent,
 };

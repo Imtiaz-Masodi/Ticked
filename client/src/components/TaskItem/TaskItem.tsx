@@ -1,7 +1,7 @@
 import { calculateChecklistProgress } from "../../helpers/taskHelper";
 import { useGetCategoriesQuery } from "../../store/api/categoryApi";
 import { Task } from "../../types/Task";
-import { priorityColorMap } from "../../utils/options";
+import { PriorityIcon } from "../PriorityIcon";
 import { SkeletonBox } from "../Skeleton";
 import { Icon } from "../Icon";
 import { Icons } from "../Icon/IconMap";
@@ -38,10 +38,9 @@ function TaskItem({ task }: TaskItemProps) {
       }`}
       onClick={handleTaskClick}
     >
-      <div
-        className="w-1 flex -ms-4 -my-1.5 flex-shrink-0"
-        style={{ backgroundColor: priorityColorMap[task.priority] }}
-      />
+      <div className="flex items-center flex-shrink-0" title={`${task.priority} priority`}>
+        <PriorityIcon priority={task.priority} />
+      </div>
       <div className="flex flex-col justify-center flex-grow gap-1">
         <h2 className="text-xl text-zinc-700 dark:text-gray-200 leading-tight select-none">{task.title}</h2>
 

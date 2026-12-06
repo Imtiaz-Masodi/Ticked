@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useFormik, FormikHelpers } from "formik";
 import { Task } from "../types/Task";
@@ -10,8 +10,7 @@ import {
 } from "../store/api/taskApi";
 import { useGetCategoriesQuery } from "../store/api/categoryApi";
 import { ApiResponseStatus, Priority, TaskStatus, TaskStatusLabel, Size } from "../utils/enums";
-import { priorityColorMap, priorityOptions, statusOptions, statusBadgeClasses } from "../utils/options";
-import { getUserFriendlyDateTime } from "../helpers/dateHelper";
+import { priorityOptions, statusOptions, statusBadgeClasses } from "../utils/options";
 import { validateTaskForm } from "../sections/TaskForm/TaskForm.helper";
 import { TaskFormValues, TaskForm } from "../sections/TaskForm";
 import { Button } from "../components/Button";
@@ -26,6 +25,9 @@ import { TASK_ROUTES } from "../utils/routes";
 import { ConfirmationDialog } from "../components/ConfirmationDialog";
 import Checklist from "../components/Checklist";
 import { RelativeDateText } from "../components/RelativeDateText";
+import { PriorityIcon } from "../components/PriorityIcon";
+import { Menu } from "../components/Menu";
+import { getTaskMenuItems } from "../utils/menuConfig";
 
 type TaskViewerProps = {
   isInline?: boolean;
@@ -36,6 +38,8 @@ function TaskViewer({ isInline = false }: TaskViewerProps = {}) {
   const navigate = useNavigate();
   const [isEditMode, setIsEditMode] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuTriggerRef = useRef<HTMLDivElement>(null);
   const toast = useApiToast();
 
   // API hooks
@@ -134,6 +138,14 @@ function TaskViewer({ isInline = false }: TaskViewerProps = {}) {
     }
   };
 
+  const handleMenuItemClick = (menuId: string) => {
+    if (menuId === "edit-task") {
+      setIsEditMode(true);
+    } else if (menuId === "delete-task") {
+      setShowDeleteConfirm(true);
+    }
+  };
+
   const handleFormSubmit = async (values: TaskFormValues, { setSubmitting }: FormikHelpers<TaskFormValues>) => {
     if (!task) return;
 
@@ -187,46 +199,41 @@ function TaskViewer({ isInline = false }: TaskViewerProps = {}) {
       <div className="max-w-3xl mx-auto">
         {/* Task Content */}
         <div className="bg-white/70 dark:bg-gray-800/50 backdrop-blur-sm border border-slate-200/50 dark:border-gray-700/50 rounded-2xl shadow-xl shadow-slate-200/20 dark:shadow-gray-900/20 p-8">
-          {/* Priority Indicator and Edit Button */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              {/* Back button for inline mode */}
-              {isInline && (
-                <button
-                  onClick={() => navigate(TASK_ROUTES.TASKS_ALL)}
-                  className="w-8 h-8 rounded-lg bg-white/80 dark:bg-gray-700/80 border border-gray-300 dark:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors cursor-pointer flex items-center justify-center"
-                  title="Go back to tasks"
-                >
-                  <Icon name={Icons.arrowBack} className="w-4 h-4 text-gray-600 dark:text-gray-300" />
-                </button>
-              )}
-              <div
-                className="w-4 h-4 rounded-full"
-                style={{
-                  backgroundColor: priorityColorMap[task.priority as Priority],
-                }}
-              />
-              <Badge className="capitalize">{task.priority} Priority</Badge>
-            </div>
+          {/* Header: Title, Close Button and Actions */}
+          <div className={`flex items-start gap-3 ${isEditMode ? "mb-6" : "mb-2"}`}>
+            <h1 className="flex-1 min-w-0 break-words text-2xl font-semibold text-slate-800 dark:text-gray-200">
+              {isEditMode ? "Edit task" : task.title}
+            </h1>
 
-            <div className="flex items-center gap-4">
+            <div className="shrink-0 flex items-center gap-4">
               {!isEditMode && (
                 <>
-                  {task.status !== TaskStatus.completed && (
-                    <div
-                      onClick={() => setIsEditMode(true)}
-                      className="w-8 h-8 rounded-lg bg-white/80 dark:bg-gray-700/80 border border-sky-400 dark:border-sky-500 hover:bg-slate-50 dark:hover:bg-gray-600 transition-colors cursor-pointer flex items-center justify-center"
-                      title="Edit task"
+                  {/* Close button for inline mode */}
+                  {isInline && (
+                    <button
+                      onClick={() => navigate(TASK_ROUTES.TASKS_ALL)}
+                      className="w-8 h-8 rounded-lg bg-white/80 dark:bg-gray-700/80 border border-gray-300 dark:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors cursor-pointer flex items-center justify-center"
+                      title="Close task"
                     >
-                      <Icon name={Icons.edit} className="text-sky-400 dark:text-sky-400" />
-                    </div>
+                      <Icon name={Icons.close} className="w-4 h-4 text-gray-600 dark:text-gray-300" />
+                    </button>
                   )}
-                  <div
-                    onClick={() => setShowDeleteConfirm(true)}
-                    className="w-8 h-8 rounded-lg bg-white/80 dark:bg-gray-700/80 border border-red-400 dark:border-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors cursor-pointer flex items-center justify-center"
-                    title="Delete task"
-                  >
-                    <Icon name={Icons.delete} className="text-red-500 dark:text-red-400" />
+                  <div ref={menuTriggerRef} className="relative">
+                    <button
+                      onClick={() => setIsMenuOpen((open) => !open)}
+                      className="w-8 h-8 rounded-lg bg-white/80 dark:bg-gray-700/80 border border-gray-300 dark:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors cursor-pointer flex items-center justify-center"
+                      title="More actions"
+                    >
+                      <Icon name={Icons.menuDots} className="text-gray-600 dark:text-gray-300" />
+                    </button>
+                    <Menu
+                      isOpen={isMenuOpen}
+                      onClose={() => setIsMenuOpen(false)}
+                      onMenuItemClick={handleMenuItemClick}
+                      items={getTaskMenuItems(task)}
+                      triggerRef={menuTriggerRef}
+                      position="bottom"
+                    />
                   </div>
                 </>
               )}
@@ -266,11 +273,6 @@ function TaskViewer({ isInline = false }: TaskViewerProps = {}) {
             </div>
           ) : (
             <>
-              {/* Title */}
-              <div className={isEditMode ? "mb-6" : "mb-2"}>
-                <h1 className="text-2xl font-semibold text-slate-800 dark:text-gray-200">{task.title}</h1>
-              </div>
-
               {/* Description */}
               <div className="mb-2">
                 {(task.description || task.checklistItems?.length === 0) && (
@@ -314,13 +316,8 @@ function TaskViewer({ isInline = false }: TaskViewerProps = {}) {
                 {/* Priority */}
                 <div>
                   <label className="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">Priority</label>
-                  <div className="flex items-center gap-2">
-                    <div
-                      className="w-3 h-3 rounded-full"
-                      style={{
-                        backgroundColor: priorityColorMap[task.priority as Priority],
-                      }}
-                    />
+                  <div className="flex items-center gap-1">
+                    <PriorityIcon priority={task.priority as Priority} />
                     <span className="text-slate-600 dark:text-gray-400 capitalize">{task.priority}</span>
                   </div>
                 </div>
@@ -329,7 +326,7 @@ function TaskViewer({ isInline = false }: TaskViewerProps = {}) {
                 <div>
                   <label className="block text-sm font-medium text-slate-700 dark:text-gray-300 mb-2">Due Date</label>
                   <span className="text-slate-600 dark:text-gray-400">
-                    {task.dueDate ? getUserFriendlyDateTime(task.dueDate) : "No due date set"}
+                    {task.dueDate ? <RelativeDateText date={task.dueDate} /> : "No due date set"}
                   </span>
                 </div>
 

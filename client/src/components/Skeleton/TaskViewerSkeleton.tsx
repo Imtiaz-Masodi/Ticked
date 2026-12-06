@@ -9,19 +9,15 @@ function TaskViewerSkeleton({ isInline = false }: TaskViewerSkeletonProps) {
     <div className={`${isInline ? "min-h-0 pt-2 mt-8" : "min-h-screen pt-4"} px-4`}>
       <div className="max-w-3xl mx-auto">
         <div className="bg-white/70 dark:bg-gray-800/50 backdrop-blur-sm border border-slate-200/50 dark:border-gray-700/50 rounded-2xl shadow-xl shadow-slate-200/20 dark:shadow-gray-900/20 p-8">
-          {/* Priority Indicator and Edit Button Skeleton */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              {isInline && <SkeletonBox width="w-8" height="h-8" rounded="lg" />}
-              <SkeletonBox width="w-4" height="h-4" rounded="full" />
-              <SkeletonBox width="w-24" height="h-6" rounded="full" />
+          {/* Header Skeleton: Title, Back Button and Actions */}
+          <div className="flex items-start gap-3 mb-4">
+            <div className="flex-1 min-w-0">
+              <SkeletonBox width="w-3/4" height="h-8" />
             </div>
-            <SkeletonBox width="w-8" height="h-8" rounded="lg" />
-          </div>
-
-          {/* Title Skeleton */}
-          <div className="mb-2">
-            <SkeletonBox width="w-3/4" height="h-8" className="mb-2" />
+            <div className="flex items-center gap-4">
+              {isInline && <SkeletonBox width="w-8" height="h-8" rounded="lg" />}
+              <SkeletonBox width="w-8" height="h-8" rounded="lg" />
+            </div>
           </div>
 
           {/* Description Skeleton */}

@@ -147,7 +147,17 @@ function ChecklistItem({ checklistItem, taskId, disabled = false, taskCurrentSta
           onCancel={handleCancelEdit}
         />
       ) : (
-        <div className="flex items-center gap-3 group">
+        <div
+          className={`flex items-center gap-3 group -ml-2.5 pl-2 border-l-2 border-transparent transition-colors ${
+            disabled
+              ? ""
+              : isHandheldDevice
+              ? isMenuOpen
+                ? "!border-gray-400 dark:!border-gray-500"
+                : ""
+              : "hover:border-gray-400 dark:hover:border-gray-500"
+          }`}
+        >
           <div className="flex-grow">
             <div className="relative flex flex-row justify-start items-center gap-2">
               <input
@@ -177,11 +187,18 @@ function ChecklistItem({ checklistItem, taskId, disabled = false, taskCurrentSta
                 htmlFor={checklistItem._id}
                 className={`
                   cursor-pointer peer-disabled:text-gray-400 dark:peer-disabled:text-gray-500 peer-disabled:cursor-not-allowed 
-                  whitespace-nowrap select-none  text-sm
+                  whitespace-nowrap select-none  text-sm transition-colors
                   ${
                     checklistItem.completed
                       ? "line-through text-gray-500 dark:text-gray-400"
                       : "text-zinc-700 dark:text-gray-200"
+                  }
+                  ${
+                    disabled
+                      ? ""
+                      : checklistItem.completed
+                      ? "group-hover:text-gray-700 dark:group-hover:text-gray-200"
+                      : "group-hover:text-zinc-950 dark:group-hover:text-white"
                   }
                 `}
               >
